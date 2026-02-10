@@ -1,4 +1,9 @@
 import { global } from "./global.js";
+import { tabsComponent } from "./components/tabs.js";
+import {
+  cardsTemplate,
+  cardsTemplateWithSlider,
+} from "./utils/generateTemplate.js";
 
 /**
  * Инициализирует функции в зависимости от страницы.
@@ -9,7 +14,10 @@ function init() {
     case "/":
     case "/index.html":
       // Вызываем функции для отображения фильмов в прокате (слайдер), а также популярных фильмов и сериалов
-
+      cardsTemplateWithSlider("movie", "movie/now_playing");
+      cardsTemplate("movie/popular", ".popular-movies");
+      cardsTemplate("tv/popular", ".popular-tv");
+      tabsComponent();
       break;
     case "/movie-details.html":
       // Вызываем функцию для отображения деталей о фильме

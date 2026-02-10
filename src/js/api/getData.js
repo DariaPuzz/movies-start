@@ -16,20 +16,16 @@ export const getData = async (endpoint) => {
   const API_URL = global.api.apiUrl; // Получаем URL API из глобального объекта
 
   const fetchWrapper = new FetchWrapper(API_URL);
-
   toggleSpinner(true);
 
   try {
     const separator = endpoint.includes("?") ? "&" : "?"; // Проверяем наличие параметров в endpoint
-
     const fullEndpoint = `${endpoint}${separator}api_key=${API_KEY}&language=en-US`;
-
     const data = await fetchWrapper.get(fullEndpoint);
-
     return data;
+    
   } catch (error) {
     console.error(`Ошибка при выполнении запроса к API: ${endpoint}`, error);
-
     throw error;
   } finally {
     toggleSpinner(false);

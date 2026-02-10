@@ -17,7 +17,7 @@ export const global = {
   currentPage: window.location.pathname,
   api: {
     // Ваш API ключ здесь
-    apiKey: "9a665f1cf0b45e951f9cf773f746280e",
+    apiKey: "10429661e0613198a8367a19a54b2ab8",
     apiUrl: "https://api.themoviedb.org/3/",
   },
   search: {

@@ -8,7 +8,6 @@ export const tabsComponent = () => {
   // Получаем доступ ко всем кнопкам вкладок и к содержимому вкладок
   const tabsBtn = document.querySelectorAll(".tabs__btn");
   const tabsContent = document.querySelectorAll(".tabs__content");
-
   if (tabs) {
     // Добавляем обработчик клика на контейнер вкладок
     tabs.addEventListener("click", (e) => {
