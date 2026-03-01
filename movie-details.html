@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -40,8 +40,9 @@
     <main class="main">
       <section class="movies-info">
         <div class="container">
+          <button class="back-btn" onclick="window.history.back()">↩</button>
           <a class="info-link" href="index.html">Back To Movies</a>
-          <div id="movie-details">
+          <div class="movie-details">
             <!-- Вывод информации о фильме -->
           </div>
         </div>
@@ -57,7 +58,6 @@
     <!-- Компонент спиннер (лоадер)  -->
     <div class="spinner"></div>
 
-    
     <script type="module" src="src/js/index.js"></script>
   </body>
 </html>
