@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -65,7 +65,7 @@
             <div class="flex">
               <input
                 id="search-term"
-                name="search-term"
+                name="query"
                 type="search"
                 class="search-input"
                 placeholder="Search"
@@ -80,13 +80,12 @@
 
       <section class="search-results">
         <div class="container">
+          <div id="pagination-top"></div>
           <heading id="search-results-heading"></heading>
           <div id="search-results" class="flex wrap">
             <!-- Результаты поиска фильмов -->
           </div>
-          <div id="pagination">
-            <!-- компонент пагинация  -->
-          </div>
+          <div id="pagination-bottom"></div>
         </div>
       </section>
     </main>

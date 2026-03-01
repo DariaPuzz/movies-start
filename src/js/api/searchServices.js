@@ -1,6 +1,6 @@
 import { getData } from "./getData.js";
 import { global } from "../global.js";
-
+import { cardsTemplate } from "../utils/generateTemplate.js";
 /**
  * Выполняет запрос к API для поиска данных.
  * Использует глобальные параметры для определения типа поиска, термина поиска и номера страницы.
@@ -10,74 +10,122 @@ import { global } from "../global.js";
  * @throws {Error} Бросает ошибку в случае неудачного запроса или проблем с сетью.
  */
 export const searchData = async () => {
-  const endpoint = `search/${global.search.type}?query=${global.search.term}&page=${global.search.page}`;
-
-  return getData(endpoint);
+  const url = window.location.search.split("&");
+  const urlParams = {};
+  url.forEach((param) => {
+    param = param.split("=");
+    urlParams[param[0]] = param[1];
+  });
+  const endpoint = `search/${urlParams["?type"]}?query=${urlParams["query"]}&page=${global.search.page}`;
+  const response = await getData(endpoint);
+  const radioBtn = document.getElementById(urlParams["?type"]);
+  radioBtn.checked = true;
+  global.search.totalPages = response.total_pages;
+  return response.results;
 };
 
 /**
- * Выполняет поиск по введенным параметрам и отображает результаты.
- * Извлекает параметры поиска из строки запроса URL, устанавливает глобальные параметры поиска и вызывает функцию поиска API.
- * Если результаты поиска не пустые, отображает их и очищает поле ввода.
+ * Вызывает функцию поиска фильмов / сериалов и функцию отображения результатов
  */
-export const search = async () => {};
+export const search = async () => {
+  const results = await searchData();
+  displaySearchResults(results);
+};
 
 /**
  * Отображает результаты поиска.
  * @param {Array} results - Массив объектов с результатами поиска.
  */
-export const displaySearchResults = (results) => {
-  // Основная логика
-  // Отображаем пагинацию
+export const displaySearchResults = async (results) => {
+  const resultContainer = document.getElementById("search-results");
+  resultContainer.innerHTML = "";
+  cardsTemplate(undefined, "#search-results", results);
+  displayPagination();
 };
 
 /**
- * Отображает пагинацию для результатов поиска.
+ * Отображает пагинацию для результатов поиска
  */
 export const displayPagination = () => {
-  const div = document.createElement("div");
+  const paginationContainerTop = document.querySelector("#pagination-top");
+  const paginationContainerBottom =
+    document.querySelector("#pagination-bottom");
 
-  div.classList.add("pagination");
-
-  div.innerHTML = `
+  // Добавление пагинаций в начало и конец страницы, инициализация обработчиков клика
+  // в случае, если пагинация еще не добавлена на страницу
+  if (
+    !paginationContainerTop.innerHTML &&
+    !paginationContainerBottom.innerHTML
+  ) {
+    // Пагинация верхняя
+    const pagTop = document.createElement("div");
+    pagTop.classList.add("pagination");
+    pagTop.innerHTML = `
       <div>
-        <button class="btn btn-outline" id="prev">Prev</button>
-        <button class="btn btn-outline" id="next">Next</button>
+        <button class="btn btn-outline" data-action="prev">Prev</button>
+        <button class="btn btn-outline" data-action="next">Next</button>
       </div>
       <div class="page-counter">Page ${global.search.page} of ${global.search.totalPages}</div>
     `;
+    paginationContainerTop.appendChild(pagTop);
 
-  document.querySelector("#pagination").appendChild(div);
+    // Пагинация нижняя
+    const pagBottom = document.createElement("div");
+    pagBottom.classList.add("pagination");
+    pagBottom.innerHTML = `
+      <div>
+        <button class="btn btn-outline" data-action="prev">Prev</button>
+        <button class="btn btn-outline" data-action="next">Next</button>
+      </div>
+      <div class="page-counter">Page ${global.search.page} of ${global.search.totalPages}</div>
+    `;
+    paginationContainerBottom.appendChild(pagBottom);
+
+    const nextBtn = document.querySelectorAll("[data-action=next]");
+    const prevBtn = document.querySelectorAll("[data-action=prev]");
+
+    // Обработчик события для перехода на следующую страницу
+    nextBtn.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        global.search.page += 1;
+        // Получаем результаты поиска для новой страницы
+        search();
+        pageCounter.textContent = `Page ${global.search.page} of ${global.search.totalPages}`;
+        // Плавная прокрутка к началу страницы
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      });
+    });
+
+    // Обработчик события для перехода на предыдущую страницу
+    prevBtn.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        global.search.page--;
+        // Отображаем результаты поиска для новой страницы
+        search();
+        pageCounter.textContent = `Page ${global.search.page} of ${global.search.totalPages}`;
+        // Плавная прокрутка к началу страницы
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      });
+    });
+  }
+
+  const pageCounter = document.querySelector(".page-counter");
+  const nextBtn = document.querySelectorAll("[data-action=next]");
+  const prevBtn = document.querySelectorAll("[data-action=prev]");
 
   // Отключаем кнопку "Назад", если находимся на первой странице
   if (global.search.page === 1) {
-    document.querySelector("#prev").disabled = true;
-  }
+    prevBtn.forEach((btn) => (btn.disabled = true));
+  } else prevBtn.forEach((btn) => (btn.disabled = false));
 
   // Отключаем кнопку "Вперед", если находимся на последней странице
   if (global.search.page === global.search.totalPages) {
-    document.querySelector("#next").disabled = true;
-  }
-
-  // Обработчик события для перехода на следующую страницу
-  document.querySelector("#next").addEventListener("click", async () => {
-    global.search.page++;
-
-    // Получаем результаты поиска для новой страницы
-    const { results } = await searchData();
-
-    // Отображаем результаты поиска для новой страницы
-    // Плавная прокрутка к началу страницы
-  });
-
-  // Обработчик события для перехода на предыдущую страницу
-  document.querySelector("#prev").addEventListener("click", async () => {
-    global.search.page--;
-
-    // Получаем результаты поиска для новой страницы
-    const { results } = await searchData();
-
-    // Отображаем результаты поиска для новой страницы
-    // Плавная прокрутка к началу страницы
-  });
+    nextBtn.forEach((btn) => (btn.disabled = true));
+  } else nextBtn.forEach((btn) => (btn.disabled = false));
 };

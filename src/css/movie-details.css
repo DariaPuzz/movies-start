@@ -1,23 +1,66 @@
-.movies-info {
-  padding: 36px 0;
-}
-
 .movies-info__link {
   background: transparent;
-  border: 2px solid #7b6ef6;
+  border: 2px solid var(--purple);
   border-radius: 4px;
   box-sizing: border-box;
-  color: #7b6ef6;
+  color: var(--purple);
   padding: 12px 24px;
   display: inline-flex;
 }
 
 .movies-info__link:hover,
 .movies-info__link:focus {
-  background-color: #7b6ef6;
+  background-color: var(--purple);
   color: #fff;
 }
 
-.movies-details {
+.movie-description {
+  margin-left: 50px;
+}
+
+.movie-description h3 {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.movie-details {
   margin-top: 36px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.movie-details p {
+  margin-top: 20px;
+}
+
+.movie-poster {
+  border: 2px solid #a89ffc;
+}
+
+.purple-light {
+  color: #a89ffc;
+  font-weight: bold;
+}
+
+.vote-average {
+  font-weight: bold;
+  padding: 7px;
+  max-width: fit-content;
+  border-radius: 6px;
+  margin-top: 6px;
+}
+
+.bg-green {
+  background-color: rgb(102, 229, 102);
+  color: rgb(0, 79, 34);
+}
+
+.bg-yellow {
+  background-color: rgb(240, 243, 96);
+  color: rgb(83, 87, 0);
+}
+
+.bg-red {
+  background-color: rgb(223, 118, 111);
+  color: rgb(75, 0, 0);
 }
